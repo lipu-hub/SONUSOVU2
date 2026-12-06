@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --sovu-bg: #FFFFFF;
+  --sovu-surface: #F8FAFC;
+  --sovu-surface-2: #F1F5F9;
+  --sovu-surface-3: #E2E8F0;
+  --sovu-border: #E2E8F0;
+  --sovu-border-strong: #CBD5E1;
+  --sovu-text: #111827;
+  --sovu-text-soft: #374151;
+  --sovu-muted: #6B7280;
+  --sovu-accent: #B45309;
+  --sovu-accent-hover: #92400E;
+  --sovu-accent-soft: rgba(180, 83, 9, 0.12);
+  --sovu-accent-fg: #FFFFFF;
+  --sovu-accent-text: #B45309;
+  --sovu-code-bg: #F8FAFC;
+  --sovu-code-head: #EEF2F7;
+}
+
+.dark {
+  color-scheme: dark;
+  --sovu-bg: #0D1016;
+  --sovu-surface: #141821;
+  --sovu-surface-2: #1B212E;
+  --sovu-surface-3: #242C3D;
+  --sovu-border: rgba(255, 255, 255, 0.10);
+  --sovu-border-strong: rgba(255, 255, 255, 0.18);
+  --sovu-text: #F3F0EA;
+  --sovu-text-soft: #D6D1C7;
+  --sovu-muted: #9CA3AF;
+  --sovu-accent: #E5A93C;
+  --sovu-accent-hover: #EEB852;
+  --sovu-accent-soft: rgba(229, 169, 60, 0.15);
+  --sovu-accent-fg: #0D1016;
+  --sovu-accent-text: #E5A93C;
+  --sovu-code-bg: #0A0D12;
+  --sovu-code-head: #141821;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--sovu-bg);
+    color: var(--sovu-text);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Subtle custom scrollbar for conversation & memory panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--sovu-border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--sovu-muted);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

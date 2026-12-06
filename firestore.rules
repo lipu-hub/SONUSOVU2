@@ -1,0 +1,361 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMode(mode) {
+      return mode is string && mode in ['companion', 'study', 'brainstorm'];
+    }
+
+    function isValidVoiceName(voiceName) {
+      return voiceName is string && voiceName in ['Charon', 'Fenrir', 'Puck', 'Kore', 'Zephyr'];
+    }
+
+    function isValidVoiceTone(voiceTone) {
+      return voiceTone is string && voiceTone in [
+        'calm_warm',
+        'deep_reassuring',
+        'soft_gentle',
+        'cheerful_bright',
+        'clear_mentor',
+        'angry',
+        'auto'
+      ];
+    }
+
+    function isValidVoiceEngine(voiceEngine) {
+      return voiceEngine is string && voiceEngine in ['auto', 'browser_unlimited', 'hd_neural'];
+    }
+
+    function isValidLanguagePref(lang) {
+      return lang is string && lang in ['any', 'mix', 'hindi', 'english', 'hinglish_roman'];
+    }
+
+    function isValidPacing(pacing) {
+      return pacing is string && pacing in [
+        'gentle_slow',
+        'warm_steady',
+        'energetic_bright',
+        'clear_structured'
+      ];
+    }
+
+    function isValidEmotion(emotion) {
+      return emotion is string && emotion in [
+        'warm',
+        'joyful',
+        'empathetic',
+        'encouraging',
+        'playful',
+        'focused',
+        'angry'
+      ];
+    }
+
+    function isValidMemoryCategory(cat) {
+      return cat is string && cat in ['personal', 'study', 'promise', 'feeling', 'preference'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'addressAs',
+          'voiceAutoPlay',
+          'voiceName',
+          'voiceTone',
+          'voiceEngine',
+          'languagePreference',
+          'theme',
+          'activeSessionId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'addressAs',
+          'assistantRole',
+          'voiceAutoPlay',
+          'voiceName',
+          'voiceTone',
+          'voiceEngine',
+          'activeStudySubject',
+          'pacingOverride',
+          'languagePreference',
+          'allowAdultVocabulary',
+          'theme',
+          'activeSessionId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.name is string
+        && data.name.size() <= 60
+        && data.addressAs is string
+        && data.addressAs.size() >= 1
+        && data.addressAs.size() <= 30
+        && (!('assistantRole' in data) || (data.assistantRole is string && data.assistantRole.size() <= 180))
+        && data.voiceAutoPlay is bool
+        && isValidVoiceName(data.voiceName)
+        && isValidVoiceTone(data.voiceTone)
+        && isValidVoiceEngine(data.voiceEngine)
+        && (!('activeStudySubject' in data) || (data.activeStudySubject is string && data.activeStudySubject.size() <= 120))
+        && (!('pacingOverride' in data) || data.pacingOverride == 'auto' || isValidPacing(data.pacingOverride))
+        && isValidLanguagePref(data.languagePreference)
+        && (!('allowAdultVocabulary' in data) || data.allowAdultVocabulary is bool)
+        && data.theme is string
+        && data.theme in ['light', 'dark']
+        && isValidId(data.activeSessionId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatSession(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'title',
+          'preview',
+          'mode',
+          'messageCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'title',
+          'preview',
+          'mode',
+          'messageCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.preview is string
+        && data.preview.size() >= 1
+        && data.preview.size() <= 200
+        && isValidMode(data.mode)
+        && data.messageCount is int
+        && data.messageCount >= 0
+        && data.messageCount <= 5000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, chatId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'chatId',
+          'role',
+          'content',
+          'mode',
+          'clientCreatedAt',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'chatId',
+          'role',
+          'content',
+          'mode',
+          'emotion',
+          'userCue',
+          'pacing',
+          'remembered',
+          'attachmentSummary',
+          'clientCreatedAt',
+          'createdAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.chatId is string
+        && data.chatId == chatId
+        && data.role is string
+        && data.role in ['user', 'jarvis']
+        && data.content is string
+        && data.content.size() <= 32000
+        && isValidMode(data.mode)
+        && (!('emotion' in data) || isValidEmotion(data.emotion))
+        && (!('userCue' in data) || (data.userCue is string && data.userCue.size() <= 32))
+        && (!('pacing' in data) || isValidPacing(data.pacing))
+        && (!('remembered' in data) || data.remembered is bool)
+        && (!('attachmentSummary' in data) || (data.attachmentSummary is string && data.attachmentSummary.size() <= 500))
+        && data.clientCreatedAt is string
+        && data.clientCreatedAt.size() >= 1
+        && data.clientCreatedAt.size() <= 64
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMemoryItem(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'content',
+          'category',
+          'pinned',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'content',
+          'category',
+          'pinned',
+          'sourceMessageId',
+          'sourceSessionId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.content is string
+        && data.content.size() >= 4
+        && data.content.size() <= 400
+        && isValidMemoryCategory(data.category)
+        && data.pinned is bool
+        && (!('sourceMessageId' in data) || isValidId(data.sourceMessageId))
+        && (!('sourceSessionId' in data) || isValidId(data.sourceSessionId))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'addressAs',
+          'assistantRole',
+          'voiceAutoPlay',
+          'voiceName',
+          'voiceTone',
+          'voiceEngine',
+          'activeStudySubject',
+          'pacingOverride',
+          'languagePreference',
+          'allowAdultVocabulary',
+          'theme',
+          'activeSessionId',
+          'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      match /chats/{chatId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(chatId);
+        allow list: if isVerifiedOwner(userId);
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(chatId)
+          && isValidChatSession(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(chatId)
+          && isValidChatSession(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'preview',
+            'mode',
+            'messageCount',
+            'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(chatId);
+
+        match /messages/{messageId} {
+          allow get: if isVerifiedOwner(userId) && isValidId(chatId) && isValidId(messageId);
+          allow list: if isVerifiedOwner(userId) && isValidId(chatId);
+          allow create: if isVerifiedOwner(userId)
+            && isValidId(chatId)
+            && isValidId(messageId)
+            && isValidChatMessage(incoming(), chatId)
+            && incoming().createdAt == request.time
+            && existsAfter(/databases/$(database)/documents/users/$(userId)/chats/$(chatId));
+          allow update: if isVerifiedOwner(userId)
+            && isValidId(chatId)
+            && isValidId(messageId)
+            && isValidChatMessage(incoming(), chatId)
+            && incoming().ownerId == existing().ownerId
+            && incoming().chatId == existing().chatId
+            && incoming().role == existing().role
+            && incoming().content == existing().content
+            && incoming().mode == existing().mode
+            && incoming().clientCreatedAt == existing().clientCreatedAt
+            && incoming().createdAt == existing().createdAt
+            && incoming().diff(existing()).affectedKeys().hasOnly(['remembered']);
+          allow delete: if isVerifiedOwner(userId) && isValidId(chatId) && isValidId(messageId);
+        }
+      }
+
+      match /memories/{memoryId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(memoryId);
+        allow list: if isVerifiedOwner(userId);
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(memoryId)
+          && isValidMemoryItem(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(memoryId)
+          && isValidMemoryItem(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'content',
+            'category',
+            'pinned',
+            'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(memoryId);
+      }
+    }
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private companion profile, voice preferences, and active session pointer owned by a single verified user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the user who owns this profile."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60,
+          "description": "Preferred user name."
+        },
+        "addressAs": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Preferred nickname or honorific."
+        },
+        "assistantRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Companion persona role."
+        },
+        "voiceAutoPlay": {
+          "type": "boolean",
+          "description": "Whether Sovu automatically reads replies aloud."
+        },
+        "voiceName": {
+          "type": "string",
+          "enum": ["Charon", "Fenrir", "Puck", "Kore", "Zephyr"],
+          "description": "Selected TTS voice."
+        },
+        "voiceTone": {
+          "type": "string",
+          "enum": [
+            "calm_warm",
+            "deep_reassuring",
+            "soft_gentle",
+            "cheerful_bright",
+            "clear_mentor",
+            "angry",
+            "auto"
+          ],
+          "description": "Selected vocal emotion preset."
+        },
+        "voiceEngine": {
+          "type": "string",
+          "enum": ["auto", "browser_unlimited", "hd_neural"],
+          "description": "Voice synthesis tier."
+        },
+        "activeStudySubject": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Current study focus topic."
+        },
+        "pacingOverride": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "gentle_slow",
+            "warm_steady",
+            "energetic_bright",
+            "clear_structured"
+          ],
+          "description": "Response pacing preference."
+        },
+        "languagePreference": {
+          "type": "string",
+          "enum": ["any", "mix", "hindi", "english", "hinglish_roman"],
+          "description": "Preferred response script and language."
+        },
+        "allowAdultVocabulary": {
+          "type": "boolean",
+          "description": "Whether unrestricted 18+ adult conversation mode is enabled."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Preferred visual theme."
+        },
+        "activeSessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifier of the currently active chat session."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "addressAs",
+        "voiceAutoPlay",
+        "voiceName",
+        "voiceTone",
+        "voiceEngine",
+        "languagePreference",
+        "theme",
+        "activeSessionId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "Metadata for a persisted conversation thread stored permanently for the owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the chat owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Short display title of the conversation."
+        },
+        "preview": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Snippet of the latest message in the thread."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["companion", "study", "brainstorm"],
+          "description": "Conversation mode."
+        },
+        "messageCount": {
+          "type": "number",
+          "description": "Number of messages in this chat session."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when chat session was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when chat session was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "preview",
+        "mode",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual chat message inside a persisted chat session subcollection.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the message owner."
+        },
+        "chatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent chat session document ID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "jarvis"],
+          "description": "Author role of the message."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32000,
+          "description": "Message text content."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["companion", "study", "brainstorm"],
+          "description": "Conversation mode when message was created."
+        },
+        "emotion": {
+          "type": "string",
+          "enum": ["warm", "joyful", "empathetic", "encouraging", "playful", "focused", "angry"],
+          "description": "Detected or expressed emotional tone."
+        },
+        "userCue": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "User emotional cue."
+        },
+        "pacing": {
+          "type": "string",
+          "enum": ["gentle_slow", "warm_steady", "energetic_bright", "clear_structured"],
+          "description": "Response pacing."
+        },
+        "remembered": {
+          "type": "boolean",
+          "description": "Whether this message was explicitly saved to Memory Vault."
+        },
+        "attachmentSummary": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Short metadata summary of attached files or screen captures."
+        },
+        "clientCreatedAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "ISO timestamp string for ordering and display."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when message was persisted."
+        }
+      },
+      "required": [
+        "ownerId",
+        "chatId",
+        "role",
+        "content",
+        "mode",
+        "clientCreatedAt",
+        "createdAt"
+      ]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "Personal memory saved in the user's private Memory Vault.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the memory owner."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 400,
+          "description": "Memory text."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["personal", "study", "promise", "feeling", "preference"],
+          "description": "Memory category."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether this memory is pinned."
+        },
+        "sourceMessageId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Optional linked message ID."
+        },
+        "sourceSessionId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Optional linked chat session ID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when memory was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when memory was updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "content",
+        "category",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private companion profile and preferences owned strictly by userId."
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": {
+        "$ref": "#/entities/ChatSession"
+      },
+      "description": "Permanent chat session threads belonging to userId."
+    },
+    "/users/{userId}/chats/{chatId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ChatMessage"
+      },
+      "description": "Messages inside a permanent chat session belonging to userId."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": {
+        "$ref": "#/entities/MemoryItem"
+      },
+      "description": "Saved Memory Vault items belonging to userId."
+    }
+  }
+}
